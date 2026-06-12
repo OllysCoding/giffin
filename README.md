@@ -11,6 +11,10 @@ For example, if you searched for "Bagel! Bagel!", you could generate a GIF of [t
 
 ---
 
+Olly's internal todos:
+
+Allow app initialization via UI - this will get us to the test step of ingesting media...
+
 ---
 
 ## Turborepo starter

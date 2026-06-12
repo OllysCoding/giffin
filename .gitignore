@@ -3,6 +3,8 @@
 # App Dev
 output-dev/
 media-dev/
+data-dev/
+/docker-compose.yml
 
 # Dependencies
 node_modules

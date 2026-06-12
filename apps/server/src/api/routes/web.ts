@@ -21,5 +21,9 @@ export const webRoutes = async (
     fastify.get("/app", (_req, reply) => {
       reply.sendFile("/index.html");
     });
+
+    fastify.get("/", (_req, reply) => {
+      reply.redirect("/app");
+    });
   }
 };

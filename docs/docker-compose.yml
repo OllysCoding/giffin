@@ -1,0 +1,10 @@
+services:
+  giffin:
+    ports:
+      - "4005:8080"
+    volumes:
+      - /path/to/storage/data:/data
+      - /path/to/storage/typesense:/typesense-data
+      - /path/to/repo/output-dev:/output
+      - /path/to/jellyfin/media:/media
+    image: giffin:latest

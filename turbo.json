@@ -6,7 +6,10 @@
     "HOST",
     "STATIC_FRONTEND_PATH",
     "MEDIA_PATH",
-    "OUTPUT_PATH"
+    "OUTPUT_PATH",
+    "DATA_PATH",
+    "TYPENSE_API_KEY",
+    "TYPESENSE_URL"
   ],
   "tasks": {
     "build": {
