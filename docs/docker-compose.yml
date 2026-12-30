@@ -3,8 +3,10 @@ services:
     ports:
       - "4005:8080"
     volumes:
+      - opensearch-data:/opensearch-data
       - /path/to/storage/data:/data
-      - /path/to/storage/typesense:/typesense-data
       - /path/to/repo/output-dev:/output
       - /path/to/jellyfin/media:/media
     image: giffin:latest
+volumes:
+  opensearch-data:

@@ -3,18 +3,14 @@
 // This software is released under the MIT License.
 // https://opensource.org/licenses/MIT
 import type { FastifyInstance /* FastifyRegisterOptions */ } from "fastify";
-import { type Static, Type } from "@sinclair/typebox";
 import { ApiErrorType } from "../plugins/errors.js";
 import { isFailure } from "../../result/index.js";
 import { Container } from "typedi";
 import { ConfigService } from "../../services/ConfigService.js";
-
-const InitializeSchema = Type.Object({
-  jellyfinUrl: Type.String(),
-  jellyfinApiKey: Type.String(),
-});
-
-type InitializeSchema = Static<typeof InitializeSchema>;
+import {
+  InitializeSchema,
+  type InitializeType,
+} from "@giffin/common/schemas/initialize";
 
 export const initializeRoutes = async (
   fastify: FastifyInstance,
@@ -27,7 +23,7 @@ export const initializeRoutes = async (
     };
   });
 
-  fastify.post<{ Body: InitializeSchema }>(
+  fastify.post<{ Body: InitializeType }>(
     "/",
     { schema: { body: InitializeSchema } },
     async (request, reply) => {

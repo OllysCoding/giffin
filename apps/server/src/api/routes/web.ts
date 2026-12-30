@@ -6,6 +6,7 @@
 import fastifyStatic from "@fastify/static";
 import { FastifyInstance } from "fastify";
 import { logger } from "../../logger.js";
+import * as path from "node:path";
 
 export const webRoutes = async (
   fastify: FastifyInstance,
@@ -16,7 +17,26 @@ export const webRoutes = async (
     fastify.register(fastifyStatic, {
       root: process.env.STATIC_FRONTEND_PATH,
       prefix: "/app",
+      wildcard: false,
     });
+
+    // Fallback so that navigating via link or refresh to subpath,
+    // e.g /app/setup loads the frontend
+    fastify.register(
+      (embeddedFastify) => {
+        embeddedFastify.setNotFoundHandler((_req, reply) => {
+          logger.info(
+            "Loading via fallback " +
+              path.join(
+                process.env.STATIC_FRONTEND_PATH as string,
+                "index.html",
+              ),
+          );
+          reply.type("text/html").sendFile("/index.html");
+        });
+      },
+      { prefix: "/app" },
+    );
 
     fastify.get("/app", (_req, reply) => {
       reply.sendFile("/index.html");

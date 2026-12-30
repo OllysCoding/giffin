@@ -36,8 +36,8 @@ export class JellyfinService implements GiffinService {
     this._jellyfinSdk = new Jellyfin({
       clientInfo: {
         name: "Giffin",
-        // eslint-disable-next-line @typescript-eslint/no-require-imports
-        version: require("../../package.json").version, // TODO: Does this work?
+        // version: require("../../package.json").version, // TODO: Does this work? no - it does not
+        version: "0.0.0",
       },
       deviceInfo: {
         name: "Giffin server",
@@ -46,7 +46,7 @@ export class JellyfinService implements GiffinService {
     });
     this._jellyfinApi = this._jellyfinSdk.createApi(
       this.configService.config.jellyfinUrl,
-      this.configService.config.jellyfinUrl,
+      this.configService.config.jellyfinApiKey,
     );
   };
   private setupJellyfinClientBound = this.setupJellyfinClient.bind(this);

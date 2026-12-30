@@ -6,53 +6,93 @@
 import { Service } from "typedi";
 import { GiffinService } from "./types.js";
 import { failure, Result, success } from "../result/index.js";
-import { collection, setDefaultConfiguration } from "typesense-ts";
+import { Client } from "@opensearch-project/opensearch";
 import { logger } from "../logger.js";
 
-// Configure and set as default
-setDefaultConfiguration({
-  apiKey: process.env.TYPENSE_API_KEY as string,
-  nodes: [{ url: process.env.TYPESENSE_URL as string }],
+const client = new Client({
+  node: process.env.OPENSEARCH_URL as string,
 });
 
-const IngestedMediaSchema = collection({
+const IngestedMediaSchema = {
   name: "ingestedMedia",
-  fields: [
-    { name: "filepath", type: "string" },
-    { name: "contents", type: "string" },
-  ],
-});
+  mappings: {
+    properties: {
+      giffinId: {
+        type: "keyword",
+      },
+      content: {
+        type: "text",
+        index_options: "offsets",
+      },
+    },
+  },
+} as const;
 
 @Service()
 export class SearchService implements GiffinService {
   constructor() {}
   public load = async () => {
     try {
-      await IngestedMediaSchema.create();
+      const doesExist = await client.indices.exists({
+        index: IngestedMediaSchema.name,
+      });
+      if (doesExist.statusCode !== 200) {
+        await client.indices.create({
+          index: IngestedMediaSchema.name,
+          body: {
+            mappings: { ...IngestedMediaSchema.mappings },
+          },
+        });
+      }
       return success(undefined);
     } catch (err) {
-      return failure("Failed to setup typesense", err);
+      return failure("Failed to setup opensearch", err);
     }
   };
 
   public storeIngestedMedia = async (
-    filepath: string,
+    giffinId: string,
     contents: string,
   ): Promise<Result<undefined>> => {
     try {
-      await IngestedMediaSchema.create({
-        filepath,
-        contents,
+      await client.index({
+        index: IngestedMediaSchema.name,
+        body: {
+          giffinId,
+          contents,
+        },
+        refresh: true,
       });
 
       return success(undefined);
     } catch (err) {
-      logger.error(`Failed to store ingested media in typesense: ${err}`);
-      return failure(`Failed to ingest media item in typesense`, err);
+      logger.error(`Failed to store ingested media in opensearch: ${err}`);
+      return failure(`Failed to ingest media item in opensearch`, err);
+    }
+  };
+
+  public storeIngestedMediaBulk = async (
+    items: Array<{ giffinId: string; contents: string }>,
+  ): Promise<Result<undefined>> => {
+    try {
+      // TODO: this returns failed, etc. Right now failures are ingored.
+      await client.helpers.bulk({
+        datasource: items,
+        onDocument: () => {
+          return { index: { _index: IngestedMediaSchema.name } };
+        },
+      });
+
+      return success(undefined);
+    } catch (err) {
+      logger.error(`Failed to bulk store ingested media in opensearch: ${err}`);
+      return failure(`Failed to bulk ingest media item in opensearch`, err);
     }
   };
 
   public unload = () => {
+    // todo, do I need to do this?
+    // client.close()
     return Promise.resolve(success(undefined));
   };
 

@@ -8,8 +8,7 @@
     "MEDIA_PATH",
     "OUTPUT_PATH",
     "DATA_PATH",
-    "TYPENSE_API_KEY",
-    "TYPESENSE_URL"
+    "OPENSEARCH_URL"
   ],
   "tasks": {
     "build": {

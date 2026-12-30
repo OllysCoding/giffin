@@ -5,6 +5,7 @@
   "exports": {
     "./*": "./src/*.ts"
   },
+  "type": "module",
   "scripts": {
     "lint": "eslint . --max-warnings 0",
     "check-types": "tsc --noEmit"
@@ -17,5 +18,6 @@
     "typescript": "5.9.2"
   },
   "dependencies": {
+    "@sinclair/typebox": "^0.34.45"
   }
 }

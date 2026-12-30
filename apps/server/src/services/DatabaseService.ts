@@ -23,6 +23,7 @@ const sequelize = new Sequelize({
   dialect: "sqlite",
   dialectModule: sqlite3,
   storage: path.join(process.env.DATA_PATH as string, "/database.sqlite"),
+  logging: (msg) => logger.debug(msg),
 });
 
 const CONFIG_ID = 1;
@@ -146,7 +147,9 @@ export class DatabaseService implements GiffinService {
       const config = await DbConfig.create({ id: CONFIG_ID, ...opts });
       return success(config);
     } catch (err) {
-      logger.error(`Failed to create config: ${err}`);
+      logger.error(
+        `Failed to create config: ${err}, ${err instanceof Error ? err.stack : "stack missing"}`,
+      );
       return failure("Failed to create config in db", err);
     }
   };

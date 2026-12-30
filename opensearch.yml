@@ -1,0 +1,16 @@
+# Copyright (c) 2026 OllysCoding
+#
+# This software is released under the MIT License.
+# https://opensource.org/licenses/MIT
+
+cluster.name: giffin-search
+node.name: giffin-search-1
+
+discovery.type: single-node
+
+network.host: 0.0.0.0
+http.port: 9200
+
+path.data: /opensearch-data
+
+plugins.security.disabled: true

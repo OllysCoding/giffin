@@ -32,7 +32,6 @@ export const initializeApi = async () => {
       prefix: `${V1_API_BASE}/gif`,
     });
   });
-  fastify.register(gifRoutes, { prefix: `${V1_API_BASE}/gif` });
 
   const port = process.env.PORT ? parseInt(process.env.PORT) : 4000;
   await fastify.listen({ port, host: process.env.HOST });

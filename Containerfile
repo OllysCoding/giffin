@@ -12,7 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-FROM node:24
+FROM node:26
 ARG TARGETARCH
 
 WORKDIR /usr/src/supervisord
@@ -28,12 +28,30 @@ RUN apt-get install -y supervisor
 RUN mkdir -p /var/log/supervisor
 COPY ./supervisord.conf ./supervisord.conf
 
-# Setup typesense
-WORKDIR /usr/src/typesense
+# Setup OpenSearch
+WORKDIR /usr/src/opensearch
 
-ARG TYPESENSE_FILE="typesense-server-29.0-linux-${TARGETARCH}.tar.gz"
-RUN curl -O "https://dl.typesense.org/releases/29.0/${TYPESENSE_FILE}"
-RUN tar -xzf "./${TYPESENSE_FILE}"
+ARG OPENSEARCH_VERSION=3.10.1
+ARG OPENSEARCH_FILE="opensearch-${OPENSEARCH_VERSION}-linux-${TARGETARCH}.tar.gz"
+RUN curl -O "https://artifacts.opensearch.org/releases/bundle/opensearch/${OPENSEARCH_VERSION}/${OPENSEARCH_FILE}"
+RUN tar -xzf "./${OPENSEARCH_FILE}"
+RUN ls -la
+RUN mv opensearch-${OPENSEARCH_VERSION}/* /usr/src/opensearch
+RUN rm "${OPENSEARCH_FILE}"
+
+COPY ./opensearch.yml ./config
+
+RUN groupadd --system opensearch && \
+    useradd --system \
+      --gid opensearch \
+      --home-dir /usr/src/opensearch \
+      --no-create-home \
+      --shell /usr/sbin/nologin \
+      opensearch && \
+    mkdir -p /opensearch-data && \
+    chown -R opensearch:opensearch \
+      /usr/src/opensearch \
+      /opensearch-data
 
 # Setup giffgen
 WORKDIR /usr/src/app
@@ -43,8 +61,8 @@ RUN npm install -g pnpm
 COPY package.json ./
 COPY pnpm*.yaml ./
 COPY turbo.json ./
-COPY ./apps ./apps
-COPY ./packages ./packages
+COPY --exclude=**/dist/** ./apps ./apps
+COPY --exclude=**/dist/** ./packages ./packages
 RUN ["pnpm", "i"]
 RUN ["pnpm", "run", "build"]
 RUN mv ./apps/server/.env.container ./apps/server/.env 
